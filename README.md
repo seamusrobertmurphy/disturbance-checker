@@ -27,10 +27,15 @@ reports.
 One page, condensed from the guide of 30 November 2026. It covers the Jupyter
 notebook that runs the same check in ArcGIS Pro and QGIS. Its class breaks,
 corroboration table and evidence checklist apply to this app too, while its
-setup and settings panels apply to the notebook only. The notebook takes dNBR as
-pre minus post and the app labels it post minus pre, but in both a positive
-value means burned ground. Click the sheet to open it
+setup and settings panels apply to the notebook only. Click the sheet to open it
 [full size](docs/cheat-sheet.png).
+
+## Known fault
+
+**Do not use dNBR to look for fire.** The app subtracts it the wrong way round,
+after minus before. Burned ground comes out negative and is not flagged, while
+strong regrowth can be. Until this is corrected, use dNDVI and the fire records
+under Corroboration. The notebook on the cheat sheet has the correct sign.
 
 ## Documentation
 
