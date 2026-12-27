@@ -1,16 +1,19 @@
 # Disturbance Check
 
-Sentinel-2 NDVI, NDMI and NBR pre-post delta screening for ACR IFM verification,
-as a browser-based [GeoLibre](https://github.com/opengeos/GeoLibre) plugin.
+Sentinel-2 NDVI, NDMI and NBR and Sentinel-1 radar pre-post delta screening for
+ACR IFM verification, as a browser-based
+[GeoLibre](https://github.com/opengeos/GeoLibre) plugin. Open it at
+<https://seamusrobertmurphy.github.io/disturbance-checker/>.
 
 This is a canopy change detection tool implemented as a panel. It produces
 the same classified rasters and histograms as the QGIS and geemap workflow it
 replaces, with no QGIS install, no Python environment and no plugin setup.
 
-**It needs no account.** Imagery is read straight from the Copernicus Sentinel-2
-L2A archive published as cloud-optimised GeoTIFFs on AWS Open Data, found
-through Element 84's public Earth Search catalogue. Both answer anonymous
-requests, so there is no sign-in, no Cloud project, no OAuth client, no
+**It needs no account.** Optical imagery is read straight from the Copernicus
+Sentinel-2 L2A archive published as cloud-optimised GeoTIFFs on AWS Open Data,
+found through Element 84's public Earth Search catalogue. Radar imagery is read
+from Microsoft's Planetary Computer, through a read token the browser fetches
+without a sign-in. A check therefore needs no Cloud project, no OAuth client, no
 test-user list and no billing. Composites, indices, deltas, histograms and
 classification are all computed in the browser tab.
 
@@ -19,10 +22,15 @@ reports.
 
 ## Cheat sheet
 
-[![Canopy Disturbance Check cheat sheet](docs/images/cheat-sheet.png)](docs/cheat-sheet.pdf)
+[![Canopy Disturbance Check cheat sheet for ArcGIS Pro and QGIS](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/disturbance-checker@main/docs/images/cheat-sheet.png)](https://github.com/seamusrobertmurphy/disturbance-checker/blob/main/docs/cheat-sheet.pdf)
 
-One page, condensed from the SOP of 3 September 2026 and covering the
-interactive tool. Click it for the PDF at [`docs/cheat-sheet.pdf`](docs/cheat-sheet.pdf).
+One page, condensed from the guide of 30 November 2026. It covers the Jupyter
+notebook that runs the same check in ArcGIS Pro and QGIS. Its class breaks,
+corroboration table and evidence checklist apply to this app too, while its
+setup and settings panels apply to the notebook only. The notebook takes dNBR as
+pre minus post and the app labels it post minus pre, but in both a positive
+value means burned ground. Click the sheet for the
+[PDF](docs/cheat-sheet.pdf).
 
 ## Documentation
 
@@ -31,6 +39,7 @@ inside the app, reachable from the **Disturbance Check** menu in the toolbar and
 from the Help footer at the bottom of the tool panel.
 
 Start with [Using the tool](docs/using-the-tool.md) if you are running a check,
+[Radar canopy loss](docs/radar-check.md) if the harvest was in winter, and
 [Data and access](docs/data-access.md) if you want to know where the imagery
 comes from.
 
@@ -38,14 +47,16 @@ comes from.
 
 Eight sections, in order:
 
-1. **Imagery**, where the data comes from and which cloud mask is running.
+1. **Imagery**, the switch between Sentinel-2 optical and Sentinel-1 radar,
+   where the data comes from and which cloud mask is running.
 2. **Area of interest**, as typed bounds, pasted GeoJSON, or an uploaded project
    boundary.
 3. **Reporting periods**, the pre and post windows, one or many, plus the cloud
    ceiling, with the daily climate at the site drawn under them so the windows
    can be placed at matching points of the season.
 4. **Severity thresholds**, the Low, Moderate and High cut points for each of
-   the three differenced indices, editable before the first run.
+   the three differenced indices, or for the radar drop, editable before the
+   first run.
 5. **Site data**, the project boundary, streamside management zones, and plot
    points, uploaded as zipped shapefile, GeoJSON or KML.
 6. **Results**, with overpass counts, histograms with draggable breaks, and
@@ -53,14 +64,14 @@ Eight sections, in order:
 7. **Visual check**, the run's own before-and-after true colour on the 20 m
    working grid, optionally sharpened to 2.5 m, beside Esri's dated
    high-resolution archive.
-8. **Corroboration**, the same ground seen through four independent records,
-   namely mapped fire, LCMS change, LANDFIRE disturbance agent, and the FACTS
-   management record.
+8. **Corroboration**, the same ground seen through five independent records,
+   namely mapped fire, the insect and disease survey, LCMS change, LANDFIRE
+   disturbance agent, and the FACTS management record.
 
 ## How it works
 
-The operator sets an area of interest and one or more reporting periods. The
-panel then, per period:
+The operator sets an area of interest and one or more reporting periods. For an
+optical check the panel then, per period:
 
 1. Asks Earth Search which Sentinel-2 scenes cover the area in each window, and
    folds them into overpasses so a scene published in two UTM zones is not
@@ -81,17 +92,30 @@ panel then, per period:
    the three classified rasters, and adds them to GeoLibre with the classified
    rasters on top.
 
-Every constant in the analysis traces to a section of the SOP in
+Every constant in the analysis is recorded with its source in
 [`src/defaults.ts`](src/defaults.ts).
+
+## Radar check
+
+Sentinel-1 radar sees through cloud, darkness and snow, so it covers winter
+harvest on frozen ground that the optical check misses. The run compares the
+median VH backscatter, the radar signal returned mostly by branches and stems,
+between the two windows. It uses only the orbits imaged in both, and it produces
+one layer, dVH, the drop in decibels.
+
+The median drop over the boundary is subtracted before classifying, so a colder
+or wetter winter is not read as loss. The breaks are 2.0, 2.5 and 3.5 dB, tested
+against reported clearcuts near Cochrane, Ontario. Both windows should sit in the
+same part of winter. Optical and radar layers stay on the map side by side. The
+[radar guide](docs/radar-check.md) gives the method and the test.
 
 ## Severity classes
 
 Each differenced index is divided into four classes, undisturbed, Low, Moderate
-and High. Undisturbed pixels are masked server-side, so the classified rasters
-arrive with transparency already in them and only disturbed cells are drawn over
-the site.
+and High. Undisturbed pixels are left transparent, so only disturbed cells are
+drawn over the site.
 
-The thresholds ship as the SOP Step 6 defaults and are editable in the opening
+The optical thresholds ship as the SOP Step 6 defaults, and all thresholds are editable in the opening
 panel, before the first run, so a colleague can set them for their own site
 without waiting for a result. After a run they can also be dragged directly on
 each histogram, against the distribution they are cutting. In either case, a
@@ -134,19 +158,20 @@ historical timeline the SOP relies on, and it needs no account.
 
 ## Corroboration
 
-Section 8 puts the same ground against four records built by other people from
+Section 8 puts the same ground against five records built by other people from
 other data, none of which is an input to the calculation.
 
 Mapped fire comes from three registries with different roles. MTBS assesses
 severity from imagery a year or more after the event, the interagency perimeter
 feed is same-season and covers the years MTBS has not reached, and the Canadian
-National Burned Area Composite which runs from 1972 and carries
-projects north of the border. LCMS, the Forest Service Landscape Change
+National Burned Area Composite runs from 1972 and covers projects north of the
+border. The Forest Service insect and disease survey gives the damage mapped from
+aircraft by year, agent and acreage, in the United States only. LCMS, the Forest Service Landscape Change
 Monitoring System, classifies change annually across the conterminous United
 States from the full Landsat and Sentinel-2 record by a method unlike this
 tool's. LANDFIRE names the cause where LCMS only names the change, with Fire,
 Clearcut, Harvest, Thinning, Mastication, Insects, Disease and Weather as
-distinct classes. FACTS is different in kind from the other three, because it is
+distinct classes. FACTS is different in kind from the others, because it is
 not a measurement of the canopy but the record of what was done, entered by the
 people who did it, with a date and an acreage.
 
@@ -154,11 +179,43 @@ Agreement between an unrelated method and a threshold set in this tool carries
 more weight than either on its own, and where the two disagree, the disagreement
 is the matter worth investigating.
 
+## Map layers
+
+The site opens with the public records listed in GeoLibre's Layers panel, one
+folder per source. Every folder starts switched off with its layers on, so one
+click shows a whole source and nothing is requested before that. The folders are:
+
+- **Carbon projects**, the registered project boundaries from
+  [Karnik et al. (2024)](https://doi.org/10.5281/zenodo.11459391)
+- **Insect and disease survey**, the damage areas and points by year
+- **Land status**, covering federal, tribal and protected land, townships and
+  sections, and roads
+- **WFIGS records**, the interagency fire perimeters and incident points
+- **Wildfire hazard**
+- **MTBS**, the assessed burn severity
+- **LANDFIRE**, the annual disturbance layers
+
+Holding the cursor over a layer, or right-clicking it, shows the record at that
+point. The fire records are copied to the site once a week.
+
+The **Disturbance Check** menu in the toolbar opens two more tools.
+
+- **Parcel lookup** returns the parcel under a click from 21 statewide parcel
+  services, with the owner, parcel number and acreage where the state publishes
+  them.
+- **Offline map of the area** saves one HTML file of the project area with every
+  layer switched on, which opens without a connection.
+
+GeoLibre's Notebook panel can add Earth Engine layers to the same Layers panel.
+That needs an Earth Engine sign-in, and no disturbance run reads those layers.
+
 ## What it checks
 
 The practical lessons recorded in the SOP are built in as diagnostics, so they
 do not depend on recall.
 
+- **Empty areas and reversed dates.** The run is held back, and the reason is
+  named, until the area holds ground and each window starts before it ends.
 - **Dormant-season windows.** A window outside July to September raises a
   warning, because senescence drives SWIR1 reflectance up before leaf-fall and
   produces a uniform false moisture-stress signal in dNDMI.
@@ -171,6 +228,8 @@ do not depend on recall.
   median normaliser is unstable below that.
 - **Reversed coordinates.** Bounds are normalised, so a swapped east and west
   cannot silently produce an empty geometry.
+- **Dropped downloads.** An image that fails to download is tried twice more, and
+  the run names the image if it still fails.
 
 Moving a class break off its default marks the delta as adjusted and asks for a
 written justification, which is saved with the project.
@@ -181,9 +240,14 @@ Earlier versions served map tiles against an access token that lapsed after an
 hour, and the layers went with it. The layers are now images the tab painted, so
 they last as long as the tab does.
 
-Only parameters are saved into a project, not results, which means a saved
-project is a description of a check rather than a snapshot of one. Re-running it
-costs seconds and needs no credentials.
+Only parameters are saved into a project, not results, so a saved project
+describes a check rather than holding its images. Running it again needs no
+credentials.
+
+Time grows with area. On 5 October 2026 a 100 ha square took 19 seconds, 25,600
+ha took 103 seconds and 409,600 ha took about 15 minutes. That was the largest
+area tested, and the browser tab can freeze for up to 45 seconds at a time during
+a run that size.
 
 ## Deployment
 
@@ -218,7 +282,8 @@ The plugin is one self-contained ES module because GeoLibre's external-plugin
 loader executes the entry through a blob import and does not resolve relative
 imports inside the bundle. Its three runtime dependencies are `geotiff` for
 reading cloud-optimised GeoTIFFs, `proj4` for the UTM transforms and `shpjs`
-for boundary imports, all MIT.
+for boundary imports, all MIT. The cloud mask and sharpening models run on
+`onnxruntime-web`, which the site loads only when a run asks for one.
 
 ## Licence
 
