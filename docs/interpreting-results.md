@@ -110,7 +110,7 @@ canopy loss so far, from drought, insects or disease. Corroboration from a
 drought monitor or a beetle survey strengthens the case considerably, because on
 its own this is the weakest signal and the most likely to be a timing artefact.
 
-The [cheat sheet](cheat-sheet.pdf) summarises how to read the three layers.
+The [cheat sheet](cheat-sheet.png) summarises how to read the three layers.
 
 ## Read the edges
 

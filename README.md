@@ -22,15 +22,15 @@ reports.
 
 ## Cheat sheet
 
-[![Canopy Disturbance Check cheat sheet for ArcGIS Pro and QGIS](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/disturbance-checker@main/docs/images/cheat-sheet.png)](https://github.com/seamusrobertmurphy/disturbance-checker/blob/main/docs/cheat-sheet.pdf)
+[![Canopy Disturbance Check cheat sheet for ArcGIS Pro and QGIS](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/disturbance-checker@main/docs/images/cheat-sheet.png)](https://github.com/seamusrobertmurphy/disturbance-checker/blob/main/docs/cheat-sheet.png)
 
 One page, condensed from the guide of 30 November 2026. It covers the Jupyter
 notebook that runs the same check in ArcGIS Pro and QGIS. Its class breaks,
 corroboration table and evidence checklist apply to this app too, while its
 setup and settings panels apply to the notebook only. The notebook takes dNBR as
 pre minus post and the app labels it post minus pre, but in both a positive
-value means burned ground. Click the sheet for the
-[PDF](docs/cheat-sheet.pdf).
+value means burned ground. Click the sheet to open it
+[full size](docs/cheat-sheet.png).
 
 ## Documentation
 
