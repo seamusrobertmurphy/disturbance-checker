@@ -110,11 +110,7 @@ canopy loss so far, from drought, insects or disease. Corroboration from a
 drought monitor or a beetle survey strengthens the case considerably, because on
 its own this is the weakest signal and the most likely to be a timing artefact.
 
-![dNBR over the same area, showing scattered low and moderate burn-severity pixels that do not coincide with the moisture-stress signal](images/figA3-dnbr-crosscheck.webp)
-
-*Cape Fox, RP2. The dNBR pixels are scattered and spatially uncorrelated with
-the dNDMI signal, which is the pattern that rules out fire. The finding that
-followed was yellow-cedar decline rather than burn.*
+The [cheat sheet](cheat-sheet.pdf) summarises how to read the three layers.
 
 ## Read the edges
 
@@ -133,19 +129,6 @@ blowdown, decline and slides.
 attention, since they often reflect harvest arriving from a neighbouring
 property, and whether the loss falls inside or outside the boundary is the
 question at issue.
-
-![dNDVI canopy loss in red at a plot boundary, with straight edges following plot lines and an external cutblock perimeter](images/figA4-dndvi-edges.webp)
-
-*Linear edges with right-angled terminations following plot lines and an
-external cutblock perimeter, consistent with road or right-of-way clearance
-rather than a natural event.*
-
-![Closer view showing the canopy-loss footprint running from the plot interior toward the project boundary](images/figA5-plot-1165.webp)
-
-*The same polygon closer in. The footprint runs from the plot interior toward
-the project boundary, consistent with removal originating from neighbouring
-cutblocks. This became a CAR asking the developer to confirm whether timber
-removal occurred on site and how it was treated in the HWP accounting.*
 
 Loading and labelling plot points is worthwhile for this reason, since it allows
 the plot to be named in the screenshot rather than described in prose.
